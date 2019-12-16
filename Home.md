@@ -14,7 +14,7 @@ app\build\intermediates\packaged-classes\debug>D:AndroidSdk\Sdk\build-tools\29.0
 将转换完的dex包push到//data/local/tmp目录下
 
 ```
-# CLASSPATH=/data/local/tmp/jar文件或者dex文件名字 app_process ./ 包名.主类名
+# CLASSPATH=/data/local/tmp/jar文件或者dex文件名字 app_process /system/bin 包名.主类名
 ```
 
 在Android中，访问data目录一般需要root权限，但是有个例外那就是/data/local/tmp目录。
