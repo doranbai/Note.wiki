@@ -108,8 +108,13 @@ pidnum= subprocess.getoutput("adb shell \"ps -A | grep -r app_process\"").split(
 print(pidnum)
 
 while True:
+
     buf = p.stdout.readline()
-    print(buf, end="")
-    if(p.poll()!= None):
+    if buf:
+        print(buf,end='')
+    #if(buf=='' and p.poll()!= None):
+    if (buf == '' and p.poll() != None):
         break
+
 ```
+在文件中，如果遇到一个空白行，readline()并不会返回一个空串，因为每一行的末尾还有一个或多个分隔符，因此“空白行”至少会有一个换行符或者系统使用的其他符号。只有当真的读到文件末尾时，才会读到空串'',不是返回None,也不是所谓的-1 或者报异常。这个跟C 和java等其他语言很不一样。Python中，空串的not返回true，即not line时为读到EOF（文件末尾）。
