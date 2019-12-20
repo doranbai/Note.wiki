@@ -59,3 +59,110 @@ new_list = [expression(i) for i in old_list if condition(i)]
 列表解析式是将一个列表（实际上适用于任何可迭代对象）转换成另一个列表的工具。
 ## 函数
 函数没有返回值的时候，它们就返回 None
+## as是一个关键字
+```
+>>> import re
+>>> import re as regex
+>>> 
+>>> id(re) == id(regex)
+True
+```
+## 魔法方法
+带下划线的那些方法是魔法方法
+
+基础魔法方法（较为常用）
+
+__new__(cls[, ...]) 才是实例化对象调用的第一个方法，它只取下 cls 参数，并把其他参数传给 __init__。 __new__很少使用，但是也有它适合的场景(单例模式)，尤其是当类继承自一个像元组或者字符串这样不经常改变的类型的时候。
+
+__init__(self[, ...])构造方法，初始化类的时候被调用
+
+__del__(self)析构方法，当实例化对象被彻底销毁时被调用（实例化对象的所有指针都被销毁时被调用）
+
+__call__(self[, args...])允许一个类的实例像函数一样被调用：x(a, b) 调用 x.__call__(a, b)
+
+__len__(self)定义当被 len() 调用时的行为__repr__(self)定义当被 repr() 调用时的行为
+
+__str__(self)定义当被 str() 调用时的行为__bytes__(self)定义当被 bytes() 调用时的行为
+
+__hash__(self)定义当被 hash() 调用时的行为
+
+__bool__(self)定义当被 bool() 调用时的行为，应该返回 True 或 False
+
+__format__(self, format_spec)定义当被 format() 调用时的行为
+属性相关的方法
+
+__getattr__(self, name)定义当用户试图获取一个不存在的属性时的行为
+
+__getattribute__(self, name)定义当该类的属性被访问时的行为
+
+__setattr__(self, name, value)定义当一个属性被设置时的行为
+
+__delattr__(self, name)定义当一个属性被删除时的行为
+
+__dir__(self)定义当 dir() 被调用时的行为
+
+__get__(self, instance, owner)定义当描述符的值被取得时的行为
+
+__set__(self, instance, value)定义当描述符的值被改变时的行为
+
+__delete__(self, instance)定义当描述符的值被删除时的行为
+比较操作符
+
+__lt__(self, other)定义小于号的行为：x < y 调用 x.__lt__(y)
+
+__le__(self, other)定义小于等于号的行为：x <= y 调用 x.__le__(y)
+
+__eq__(self, other)定义等于号的行为：x == y 调用 x.__eq__(y)
+
+__ne__(self, other)定义不等号的行为：x != y 调用 x.__ne__(y)
+
+__gt__(self, other)定义大于号的行为：x > y 调用 x.__gt__(y)
+
+__ge__(self, other)定义大于等于号的行为：x >= y 调用 x.__ge__(y)
+
+
+
+类型转换
+
+__complex__(self)定义当被 complex() 调用时的行为（需要返回恰当的值）
+
+__int__(self)定义当被 int() 调用时的行为（需要返回恰当的值）
+
+__float__(self)定义当被 float() 调用时的行为（需要返回恰当的值）__round__(self[, n])定义当被 round() 调用时的行为（需要返回恰当的值）
+
+
+
+容器类型（一般用于操作容器类）
+
+__len__(self)定义当被 len() 调用时的行为（一般返回容器类的长度）
+
+__getitem__(self, key)定义获取容器中指定元素的行为，相当于 self[key]
+
+__setitem__(self, key, value)定义设置容器中指定元素的行为，相当于 self[key] = value
+
+__delitem__(self, key)定义删除容器中指定元素的行为，相当于 del self[key]
+
+__iter__(self)定义当迭代容器中的元素的行为
+
+__reversed__(self)定义当被 reversed() 调用时的行为
+
+__contains__(self, item)定义当使用成员测试运算符（in 或 not in）时的行为
+
+## 内置函数
+type、str、dir 和其它的 Python 内置函数都归组到了 __builtin__ (前后分别是双下划线) 这个特殊的模块中。可以认为 Python 在启动时自动执行了 from __builtin__ import *，此语句将所有的 “内置” 函数导入该命名空间，所以在这个命名空间中可以直接使用这些内置函数。
+像这样考虑的好处是，可以获取 __builtin__ 模块信息的，并以组的形式访问所有的内置函数和属性。现在我们的 Python 有一个称为 info 的函数。自己尝试一下，略看一下结果列表。python3将__builtin__改成了builtins
+## 查看对象的属性和方法
+简洁版用 dir()
+详细版用 help()
+都是内置函数
+```
+import builtins
+dir(builtins)
+help(builtins)
+```
+## module
+每一个.py文件都是一个module
+一个Python Module(模块)，是一个文件，包含了Python对象定义和Python语句（definitions and statements）。文件名就是模块名加上后缀.py，在模块内部，模块名存储在全局变量__name__中，是一个string，可以直接在module中通过__name__引用到module name。
+例如在模块中增加
+## 实例化一个类
+创建类的实例只要调用一个类，仿佛它是一个函数就行了。不像 C++ 或 Java 有一个明确的 new 操作符。
