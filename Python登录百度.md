@@ -157,7 +157,7 @@ function() {
                   , n = "x" === e ? t : 3 & t | 8;
                 return n.toString(16)
             }).toUpperCase()
-        }()
+        }
 ```
 time
 
@@ -572,6 +572,9 @@ e为bd__cbs__
 getUniqueId = function(e) {
                 return e + Math.floor(2147483648 * Math.random()).toString(36)
             }
+
+这样整个token搞定
+写段python，获取token部分测试一下
 ## tt
 timestamp
 ## gid
@@ -608,8 +611,7 @@ elapsed: 1
 shaOne: 004736d0ea345a1ed60d72d06decd8b277e89763
 callback: bd__cbs__ii2fve
 ```
-这样整个token搞定
-写段python，获取token部分测试一下
+
 
 ## ppui_logintime: 
 ## ds: 
