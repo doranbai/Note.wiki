@@ -80,6 +80,7 @@ rsakey:
 ppui_logintime: 
 ds: 
 tk:
+dv：
 traceid: 
 callback: 
 time:
@@ -114,7 +115,7 @@ bd__cbs__kjmkmm({
     "traceid": ""
 })
 ```
-不过问题又来了，我们得构造一个链接去请求GET啊，盖中盖啊
+不过问题又来了，我们得构造一个链接去请求GET啊，盖中盖啊  
 url= https://passport.baidu.com/v2/api/
 同样看一下请求参数
 ```
@@ -145,8 +146,9 @@ elapsed:
 shaOne:
 callback:
 ```
-先看第一个tt=1577170546700，这个一看就是timestamp，(new Date).getTime()，返回距 1970 年 1 月 1 日之间的毫秒数。如果有时间的话，可以在source界面搜索tt，慢慢找能找到
-gid
+### 先看第一个tt=1577170546700
+这个一看就是timestamp，(new Date).getTime()，返回距 1970 年 1 月 1 日之间的毫秒数。如果有时间的话，可以在source界面搜索tt，慢慢找能找到
+### gid
 network中没什么内容，去source搜索，发现在loginv4_19d79ee.js文件
 里面gid不少，但是最终都调用了guideRandom
 搜索，找到函数定义
@@ -159,9 +161,9 @@ function() {
             }).toUpperCase()
         }
 ```
-time
-
-elapsed shaOne sig
+### time
+看着像时间戳除了1000
+### elapsed shaOne sig
 搜了下发现在static/waplib/moonshad.js
 ```
             for (n = i = (new Date)[_0x19c3("0x95")](); "00" !== (i = f(u(i)))[_0x19c3("0x14")]()[_0x19c3("0x20")](0, 2); )
@@ -174,13 +176,15 @@ elapsed shaOne sig
                 shaOne: i
             }
 ```
-略复杂，貌似还有shaOne,alg,sig，上动态调试
+略复杂，貌似还有shaOne,alg,sig，上面的time，上动态调试
 先翻译翻译
+```
 _0x19c3("0x95") gettime
 _0x19c3("0x14") toString
 _0x19c3("0x20") substr
 _0x19c3("0x92") alg
 _0x19c3("0x9b") "encryption"
+```
 ```
 for(n=i=getTime(),i= f(u(i)).toString().substr(0,2) !="00";);
             t = {
@@ -192,17 +196,7 @@ for(n=i=getTime(),i= f(u(i)).toString().substr(0,2) !="00";);
             }
 ```
 n的初始值为timestamp，elapsed即为当前timestamp - 初始timestamp
-i的值为f(u(i))，且开头两位为00，即为shaOne值
-
-没想到还有个sig，这个比较复杂，加密，算了，直接弄代码进去吧
- o["encryption"](r, c, _)的代码大概是这样
-```
-encryption:function(x, c, _) {  
-            var t = r(x, c);
-            return i(n(t, _))
-        }
-这是个加密函数
-```
+i的值为f(u(i))，且开头两位为00，即为shaOne值，看下f(u(i))代码
 直接扣代码也行f(u(i))
 ```
 var _0xe7d2 = ["words", "sigBytes", "length", "stringify", "ceil", "slice", "random", "enc", "Hex", "join", "substr", "push", "fromCharCode", "charCodeAt", "Utf8", "Malformed UTF-8 data", "parse", "BufferedBlockAlgorithm", "_data", "_nDataBytes", "concat", "blockSize", "max", "_minBufferSize", "min", "_doProcessBlock", "splice", "clone", "Hasher", "cfg", "reset", "_append", "_doFinalize", "finalize", "HMAC", "algo", "Cipher", "WordArray", "EvpKDF", "_ENC_XFORM_MODE", "_DEC_XFORM_MODE", "_xformMode", "_key", "_doReset", "_process", "encrypt", "decrypt", "flush", "mode", "BlockCipherMode", "Encryptor", "Decryptor", "_cipher", "_iv", "CBC", "encryptBlock", "_prevBlock", "pad", "Pkcs7", "BlockCipher", "createEncryptor", "createDecryptor", "_mode", "__creator", "unpad", "CipherParams", "formatter", "format", "ciphertext", "_parse", "kdf", "OpenSSL", "PasswordBasedCipher", "ivSize", "key", "execute", "keySize", "salt", "MD5", "hasher", "update", "compute", "Base64", "_map", "clamp", "_reverseMap", "charAt", "indexOf", "ABCDEFGHIJKLMNOPQRSTUVWXYZabcdefghijklmnopqrstuvwxyz0123456789+/=", "abs", "sin", "_hash", "floor", "HmacMD5", "_createHmacHelper", "Word", "high", "low", "SHA1", "_createHelper", "HmacSHA1", "_iKey", "_hasher", "_oKey", "0123456789abcdef", "sqrt", "SHA256", "HmacSHA256", "x64", "toX32", "SHA512", "HmacSHA512", "moonshad5moonsh2", "moonshad3moonsh0", "moonshad8moonsh6", "moonshad0moonsh1", "moonshad1moonsh9", "OOOO0O", "O0000O", "O00O0O", "OO0OOO", "screen", "width", "height", "alg", "version", "round", "getTime", "sig", "traceid", "callback", "elapsed", "shaOne", "encryption", "sort", "split", "substring", "ECB", "byteOffset", "byteLength", "Utf16BE", "Utf16LE", "Utf16", "SHA224", "SHA384", "HmacSHA384", "SHA3", "_state", "outputLength", "HmacSHA3", "RIPEMD160", "HmacRIPEMD160", "iterations", "PBKDF2", "CFB", "CTR", "_counter", "OFB", "_keystream", "decryptBlock", "AnsiX923", "Ansix923", "Iso10126", "Iso97971", "ZeroPadding", "NoPadding", "AES", "_nRounds", "_keyPriorReset", "_keySchedule", "_invKeySchedule", "_doCryptBlock", "DES", "_subKeys", "_invSubKeys", "_lBlock", "_rBlock", "TripleDES", "_des2", "_des3", "_des1", "StreamCipher", "RC4", "drop", "RC4Drop", "Rabbit", "RabbitLegacy", "location", "protocol", "//nsclick.baidu.com/v.gif?", "pid=111&type=1023&v=", "&data_source=fe", "&extrajson=", "&monitorType=moonshadErrors", "{eventType:na-moonshad-error}", "&auto_en=na-monitor", "onload", "onerror", "src", "exports", "defineProperty", "undefined", "toStringTag", "Module", "__esModule", "object", "create", "default", "string", "bind", "prototype", "hasOwnProperty", "call", "lib", "Base", "mixIn", "init", "$super", "apply", "toString", "extend"];
@@ -362,6 +356,17 @@ uuuu= a(2)
 pppp(uuuu)
 
 //for(n=i=(new Date).getTime();i= f(u(i)).toString().substr(0,2) !="00";)
+```
+上面抠出来的能直接运行。其实仔细看看，u函数时md5加密，f函数就是sha1加密，不扣代码，python里直接搞起
+
+还有个sig，这个比较复杂，加密，算了，直接弄代码进去吧
+ o["encryption"](r, c, _)的代码大概是这样，关键函数r，n，i
+```
+encryption:function(x, c, _) {  
+            var t = r(x, c);
+            return i(n(t, _))
+        }
+这是个加密函数
 ```
 
 ```
@@ -560,8 +565,11 @@ var t = _14(x);
 console.log('当前域名配置',t);
 
 ```
-差不多就这样了，代码还差点，我们仔细看一下的的话，能看出r函数用了md5，里面还用了窗口宽高，修改了md5串。n函数是eas加密，之后用的i函数是base64
-shaOne部分，f(u(i)),先来个md5，再来个sha1
+算了，扣不动了，上面的是r函数的代码
+
+我们仔细看一下的的话，能看出r函数用了md5，里面还用了窗口宽高，修改了md5串。  
+看看n函数是eas加密，之后用的i函数是base64  
+aes加密用的key就是_参数，
 ```
 var t = r(x, c);
             return i(n(t, _))
@@ -569,21 +577,209 @@ var t = r(x, c);
 _参数就是aes加密用的key，这个key是随时间变化的，各种OO00看的头大
 
 
-callback:
+### callback:
 e为bd__cbs__
 getUniqueId = function(e) {
                 return e + Math.floor(2147483648 * Math.random()).toString(36)
             }
+这个callback是个随机的，其实可以直接用，不变也可以。
 
 这样整个token搞定
-写段python，获取token部分测试一下
+写段python，获取token部分测试一下。纯按顺序写python，无封装
+```
+from Crypto.Cipher import AES
+from Crypto.Util.Padding import pad
+import base64
+import hashlib
+import time
+import requests
+import execjs
+import json
+import math
+import random
+
+def baseN(num, b):
+    return ((num == 0) and "0") or (baseN(num // b, b).lstrip("0") + "0123456789abcdefghijklmnopqrstuvwxyz"[num % b])
+
+# 获取gid，返回值为str
+def getgid():
+    """
+
+    :return:
+    """
+    js = execjs.compile("""
+        function gid(){
+                return 'xxxxxxx-xxxx-4xxx-yxxx-xxxxxxxxxxxx'.replace(/[xy]/g, function (e) {
+                var t = 16 * Math.random() | 0,
+                n = 'x' == e ? t : 3 & t | 8;
+                return n.toString(16)
+                }).toUpperCase()
+            }
+    """)
+    return js.call("gid")
+
+
+data = {
+    "alg": "v3",
+    "apiver": "v3",
+    "class": "login",
+    "gid": "",
+    "logintype": "dialogLogin",
+    "loginversion": "v4",
+    "subpro": "",
+    "time": 1577270095,
+    "token": "",
+    "tpl": "mn",
+    "tt": 1577270095354,
+}
+data["gid"] = getgid()
+print("gid", data["gid"])
+data["tt"] = int(time.time() * 1000)
+data["time"] = int(time.time())
+
+# 计算shaOne和elapsed
+n_time = int(time.time() * 1000)
+while True:
+    current = int(time.time() * 1000)
+    md = hashlib.md5()
+    md.update(str(current).encode('utf-8'))
+    sha = hashlib.sha1()
+    sha.update(md.hexdigest().encode('utf-8'))
+    if sha.hexdigest()[0:2] == '00':
+        break;
+
+shaOne = current
+print("shaOne", shaOne)
+elapsed = int(time.time() * 1000) - n_time
+print("elapsed", elapsed)
+
+# ***************************************
+# 计算sig
+# 1.将data变成一个串，计算md5，之后会根据窗口宽高对md5串做处理，然后形成一个新串（变量名字按照js混淆后的名字，可以对应）
+data2str = str(data)[1:-1].replace(':', '=').replace(',', '&').replace('\'', '').replace(' ', '')
+print("data2str",data2str)
+md5 = hashlib.md5()
+md5.update(data2str.encode('utf-8'))
+print("md5",md5.hexdigest())
+# md5 = 'alg=v3&apiver=v3&class=login&gid=78352A1-5EE0-4F5C-B308-7E6A28882517&logintype=dialogLogin&loginversion=v4&subpro=&time=1577260418&token=&tpl=mn&tt=1577260352645'
+r = x = md5.hexdigest()
+
+s = ["1", "5", "3", "6", "8", "6", "4"]
+
+h = {
+    "a": "3", "b": "4", "c": "5", "d": "9", "e": "8", "f": "7", "g": "1", "h": "2", "i": "6", "j": "0", "k": "a",
+    "l": "b",
+    "m": "c", "n": "d", "o": "e", "p": "f", "q": "g", "r": "z", "s": "y", "t": "x", "u": "w", "v": "v", "w": "u",
+    "x": "o",
+    "y": "p", "z": "q", "0": "s", "1": "t", "2": "r", "3": "h", "4": "i", "5": "j", "6": "k", "7": "l", "8": "m",
+    "9": "n"
+}
+a = ''
+for i in range(len(s)):
+    a += h[s[i]]
+# a的结果为tjhkmki
+t = ''
+n = a
+if (len(r) > len(n)):
+    for _ in range(len(n)):
+        t += r[_] + n[_]
+    t += x[_ + 1:]
+else:
+    for _ in range(len(r)):
+        t += r[_] + n[_]
+    t += n[_ + 1:]
+print("md5 to new str:",t)
+# 完成，t就是新生成的串
+
+# 2 接下来将新生成的t串做aes-128加密，mode为ecb，pad为pkcs7
+# h key value,v参数是key，表明第几个h的value，h的value对应moonshadV3的key，moonshadV3的value即为函数。
+# h的value转换后还对应了t的key
+h = {"OOOOO0": "OOOO00", "O00000": "OOO00O", "O0O00O": "OOO000", "O000OO": "OOO0OO", "O0O000": "O0OOO0"}
+trans = {
+    "OOOO00": "OOOO0O", "OOO00O": "O0000O", "OOO000": "O00O0O", "OOO0OO": "OO0OOO", "O0OOO0": "OO0O0O" }
+t_dict = {
+    "O00O0O": "moonshad8moonsh6",
+    "O0000O": "moonshad3moonsh0",
+    "OO0O0O": "moonshad1moonsh9",
+    "OO0OOO": "moonshad0moonsh1",
+    "OOOO0O": "moonshad5moonsh2"
+}
+v = (int(time.time()) // 86400) % 5
+b = list(h.keys())
+# key值为aes加密key
+#key = 'moonshad5moonsh2'
+key = t_dict[trans[h[b[v]]]]
+print("aes key:",key)
+# s = '1tcj2hbk7mbk7i55ed2c91a7027bbeea0e3dd3e'
+s = t
+
+aes = AES.new(key=key.encode("utf-8"), mode=AES.MODE_ECB)
+s_pad = pad(s.encode('utf-8'), AES.block_size, style='pkcs7')
+s_text = aes.encrypt(s_pad)
+print("aes encrypt:",s_text, type(s_text))
+# 3 将aes加密后的串进行base64加密
+base64_text = base64.encodebytes(s_text).replace(b'\n', b'')
+sig = base64.encodebytes(base64_text).replace(b'\n', b'')
+print("sig:",sig)
+
+post_data = {
+    #   "getapi":"" ,
+    "token": "",
+    "tpl": "mn",
+    "subpro": "",
+    "apiver": "v3",
+    "tt": "1577270095354",
+    "class": "login",
+    "gid": "0E2A49B-9083-40AA-9E55-C4855C751735",
+    "loginversion": "v4",
+    "logintype": "dialogLogin",
+    "traceid": "",
+    "time": "1577270095",
+    "alg": "v3",
+    "sig": "VUtmamUvKzdWRGpIUi9LRUY5b3VScGthaEszampKUDNlZlpTSWMzdUVGelVKbnFSVWRuOVkrZm1yWS9LQ0tXZw==",
+    "elapsed": "30",
+    "shaOne": "0030cb20e20293d942ae96d0f756fa7fdc40b390",
+    "callback": "bd__cbs__alo4yw"
+}
+post_data["gid"] = data["gid"]
+post_data["time"] = data["time"]
+post_data["tt"] = data["tt"]
+
+rand = math.floor(2147483648 * random.random())
+post_data["callback"] = 'bd__cbs__' + baseN(rand, 36)
+
+post_data["elapsed"] = elapsed
+post_data["shaOne"] = shaOne
+post_data["sig"] = sig
+headers = {
+    'User-Agent': 'Mozilla/5.0 (Windows NT 10.0; Win64; x64) AppleWebKit/537.36 (KHTML, like Gecko) Chrome/78.0.3904.108 Safari/537.36'}
+session = requests.session()
+request = session.get('https://www.baidu.com', headers=headers)
+
+headers = {
+    'Referer': 'https://www.baidu.com/',
+    'User-Agent': 'Mozilla/5.0 (Windows NT 10.0; Win64; x64) AppleWebKit/537.36 (KHTML, like Gecko) Chrome/78.0.3904.108 Safari/537.36'}
+
+request = session.get('https://passport.baidu.com/v2/api/?getapi', params=post_data, headers=headers,
+                      allow_redirects=False)
+print(request.url)
+print(request.status_code)
+request.encoding = request.apparent_encoding
+#print(request.text)
+text = request.text.split("(", 1)[1].rsplit(")",1)[0].replace("\'","\"")
+#print(text)
+res_data = json.loads(text) #dict
+token = res_data["data"]["token"]
+print(token)
+```
+
 ## tt
 timestamp
 ## gid
 这个和上面token的一致 
 ## rsakey
-在network中一搜就有
-https://passport.baidu.com/v2/getpublickey?token=08963795d8d87eede02e445936ea5aec&tpl=mn&subpro=&apiver=v3&tt=1577182097629&gid=04C5389-B2B7-480B-B12C-CEA5440344F1&loginversion=v4&traceid=&time=1577182098&alg=v3&sig=ZGFleGhiMkdrbUsxSzBkNWsvdDhVV2pyazMzdHBKaDR1MGtva2dmWWl6Si9yUXNyOFBRYUpVQzVzK2lmMStHUA%3D%3D&elapsed=1&shaOne=004736d0ea345a1ed60d72d06decd8b277e89763&callback=bd__cbs__ii2fve
+在network中一搜就有  
+https://passport.baidu.com/v2/getpublickey?
 
 responce
 ```
@@ -595,7 +791,7 @@ bd__cbs__ii2fve({
     "traceid": ""
 })
 ```
-那个key就是了
+那个key就是了  
 继续构造请求参数
 ```
 token: 08963795d8d87eede02e445936ea5aec
@@ -613,14 +809,206 @@ elapsed: 1
 shaOne: 004736d0ea345a1ed60d72d06decd8b277e89763
 callback: bd__cbs__ii2fve
 ```
-
+这些参数一看，都是我们刚才获得的，直接get一次请求，得到rsakey
 
 ## ppui_logintime: 
+network里面没有，source里面一搜就有  
+  timeSpan: "ppui_logintime",  
+发现了timeSpan，继续搜索  
+```
+n.timeSpan = (new Date).getTime() - e.initTime
+```
+搜索initTime ，看到_initApi，搜索_initApi，发现跟点击事件有关系  
+直接在_initApi打上断点，然后发现在首页点击登录事件会停下来,所以ppui_logintime代表的是点击登录到登录请求的时间差
 ## ds: 
-## tk:
+https://passport.baidu.com/viewlog的返回值，貌似可以直接请求
+```
+ak: 1e3f2dd1c81f2075171a547893391274
+as: bf5d9939
+fs: FQG53gHAXHohba6thGT3xB5kVGNdrKZ/zFu4q56GGWK1sg3MfuFPOHTRzGv6RPIHW+JQeSU3u9xZcjGN4onfEHJuqbJDEnAAKE/10d+/4sNGkwCpv0W/zYMVbqWm5noGKWkuLJEr4fl31vblodK9oQFhWb8BjIZKGYhPj/RpP7k7+HPe2aYZf2ZR21LKOMe8B0CSXpwpeYeG1M7wpNVr7TpNGnUMLtZKaYN+O/2i1cnQe238deKlEAEGQw9ocwCGzaJqS6vKWUDZ7eV4qr1IzDtU7GHuyRZllXU6SOenlRgcowBDbR0WqpvxWTUfiqvRFRLmlhaqkDAmyayFHb6sQWGX2rh7kTWxvkoq+YjMQJWymh7J3nZhi/tYgmme7Z9FpOo29tcsBbSEfc7WatTvq0k8rr/6ZPIZZtoITsTXiBSvuTZwmij7kTT89KcMCMu11MA4UEDnAuRDA1SbgwEqgRqtoAE+ihV1lPrZGnDhbf3sb37Cje5Cu+FNv8RjbhEmId8A5DHCmsP8ryRrauCUAcsn4MI+H+YAijsC+IbfxOk/s9+JLB6Ve94Yyjchp9GaCjWD/mx/EXx8fm4WGE8ZrIh4P0lQV9si4iagtxUwsC1z3A6l2wKu+FkE0dXV4ZR3XlHoNpJDOrOFi6lcWo/s+7wm+y3mfXuy/yivPq0E9qny3K93qnDGzq0Riu2U7B8F
+tk: 1517ztwZauWGeUXZkyTKC17xahc8utPyoSML8tGyTiTIUCJrkqJ4ZOLA7zCkRVk0+JcJNrbETm8QM9N9GVdGharx6w==
+callback: jsonpCallbackb1247
+v: 1823
+t: 1577349143510
+```
+### ak: 1e3f2dd1c81f2075171a547893391274
+### as: 
+### fs:
+### tk:
+https://passport.baidu.com/viewlog?ak=1e3f2dd1c81f2075171a547893391274&callback=jsonpCallbackA19216&v=10211&t=1577349087131 
+``` 
+ak: 1e3f2dd1c81f2075171a547893391274
+callback: jsonpCallbackA19216
+v: 10211
+t: 1577349087131
+```
+### callback: jsonpCallbackb1247
+### v: 1823
+### t: 1577349143510
+
+## tk前面获取到了
+## dv
+搜dv:
+很快能定位到window.LG_DV_ARG.dvjsInput
+继续搜LG_DV_ARG，两个文件里有，只有g.min里面有赋值操作
+```
+        function c(n) {
+            var r = t.getElementById("dv_Input");
+            r && (r.value = n),
+            e.LG_DV_ARG.dvjsInput = n
+        }
+```
+打断点，继续查看下调用栈  
+t就是document，里面没有dv_input的元素  所以n很关键了
+调用者就在它上面
+```
+        function d(e) {
+            M && (x = e.token + "@" + S(e, e.token),
+            (1 & F.SendMethod) > 0 && c(x))
+        }
+```
+x就是传递的n, x = e.token + "@" + S(e, e.token)
+```
+function m(t) {
+            try {
+                if (F.RCKSEvent > 0 && G >= F.RCKSEvent)
+                    return;
+                var n = t || e.event
+                  , r = n.target || n.srcElement
+                  , o = n.keyCode
+                  , a = 0;
+                n.ctrlKey && 17 != o && (a += 1),
+                n.altKey && 18 != o && (a += 2),
+                n.shiftKey && 16 != o && (a += 4);
+                var i = "null";
+                r && (i = r.id ? encodeURIComponent(r.id) : r.name ? encodeURIComponent(r.name) : i);
+                for (var c = 0; c < F.ExcludeTarget.length; c++)
+                    if (F.ExcludeTarget[c] == i)
+                        return;
+                var f = (new Date).getTime() - q;
+                G++,
+                w.keyDown += [o, a, i, f].join(",") + "|",
+                d(w)
+            } catch (u) {}
+        }
+```
+此时w就是传进去的e  
+call stack已经到头了，此函数中也没有发现w赋值，这个函数形成闭包，w一定在此文件某个地方赋值了。
+```
+        function I() {
+            w.mouseDown = "",
+            w.keyDown = "",
+            w.mouseMove = "",
+            0 == _ && (_ = 1,
+            i(),
+            (2 & F.SendMethod) > 0 && setInterval(Y, F.SendTimer),
+            w.version = l(),
+            w.loadTime = q / 1e3,
+            F.BrowserInfo && (w.browserInfo = u()),
+            w.token = F.PageToken,
+            F.Location && (w.location = E()),
+            F.ScreenInfo && (w.screenInfo = v()),
+            F.FlashInfo && (w.flashInfo = y()),
+            d(w))
+        }
+```
+没错，找到了，就是在这里，继续找F变量
+```
+function R() {
+            if ("undefined" == typeof b)
+                return 1;
+            if ("number" != typeof b.Flag)
+                return 1;
+            var e = new Object;
+            if ("undefined" != typeof b.FormId && "" != b.FormId && (e.FormId = b.FormId),
+            "undefined" != typeof b.RecordStr && "" != b.RecordStr && (e.RecordStr = b.RecordStr),
+            e.EnableKSEvent = b.Flag >> 1 & 1,
+            e.EnableMCEvent = b.Flag >> 2 & 1,
+            e.EnableMPEvent = b.Flag >> 3 & 1,
+            e.RecordTimeInterval = b.Flag >> 6 & 1,
+            e.BrowserInfo = b.Flag >> 7 & 1,
+            e.LSIDInfo = b.Flag >> 10 & 1,
+            e.Location = b.Flag >> 11 & 1,
+            e.Token = b.Flag >> 12 & 1,
+            e.ScreenInfo = b.Flag >> 13 & 1,
+            e.FlashInfo = b.Flag >> 16 & 1,
+            e.DVID = b.Flag >> 17 & 1,
+            "string" == typeof b.Token ? e.PageToken = b.Token : e.Token = 0,
+            e.ImgUrl = "string" == typeof b.ImgUrl ? b.ImgUrl : "",
+            e.EltAttrs = [],
+            "undefined" != typeof b.EltAttrs)
+                for (var t = 0; t < b.EltAttrs.length; t++)
+                    e.EltAttrs.push(b.EltAttrs[t]);
+            if (e.ExcludeTarget = [],
+            "undefined" != typeof b.ExcludeTarget)
+                for (var t = 0; t < b.ExcludeTarget.length; t++)
+                    e.ExcludeTarget.push(b.ExcludeTarget[t]);
+            return e.RCInterval = "undefined" != typeof b.RCInterval && b.RCInterval > 0 ? b.RCInterval : 50,
+            e.RCMSEvent = "undefined" != typeof b.RCMSEvent && b.RCMSEvent > 0 ? b.RCMSEvent : 5,
+            e.RCKSEvent = "undefined" != typeof b.RCKSEvent && b.RCKSEvent > 0 ? b.RCKSEvent : 5,
+            e.RCMVEvent = "undefined" != typeof b.RCMVEvent && b.RCMVEvent > 0 ? b.RCMVEvent : 5,
+            e.RCFCEvent = "undefined" != typeof b.RCFCEvent && b.RCFCEvent > 0 ? b.RCFCEvent : 0,
+            e.SendInterval = "undefined" != typeof b.SendInterval && b.SendInterval > 0 ? b.SendInterval : 1,
+            e.SendMethod = "undefined" != typeof b.SendMethod && b.SendMethod > 0 ? b.SendMethod : 0,
+            e.GYInterval = "undefined" != typeof b.GYInterval && b.GYInterval > 0 ? b.GYInterval : 50,
+            e.RCGPEvent = "undefined" != typeof b.RCGPEvent && b.RCGPEvent > 0 ? b.RCGPEvent : 5,
+            e.RCTVEvent = "undefined" != typeof b.RCTVEvent && b.RCTVEvent > 0 ? b.RCTVEvent : 5,
+            e.SendMethod |= 1,
+            e.DVHost = "string" == typeof b.DVHost ? b.DVHost : "passport.baidu.com",
+            e.SendTimer = "number" == typeof b.SendTimer ? b.SendTimer : 1e3,
+            F = e,
+            F.BrowserInfo = !0,
+            F.Location = !0,
+            F.ScreenInfo = !0,
+            F.FlashInfo = !0,
+            F.LSIDInfo = !0,
+            0
+        }
+```
+F=e,然后e.PageToken = b.Token，跪了，又出来了b.Token  
+终于找到了  
+b.Token = "tk" + Math.random() + (new Date).getTime()
+要干啥来着......  
+我们获得了dv
 ## traceid: 
+其实traceid在我们之前的请求中可以看到它的身影，但是每次都是空，只有这次请求的时候不为空了  
+```
+            createTraceID: function() {
+                var e = this;
+                return e.headID + e.flowID + e.cases
+            }
+```
+e.flowID login是为"01", reg时为"02",我们是login  
+整理下流程, 下面代码能直接用，有时间用python重写
+```
+   function createTraceID() {
+                var e = this;
+                return e.headID + "01"
+            }
+  function createHeadID() {
+                var e = this
+                  , t = (new Date).getTime() + getRandom().toString()
+                  , n = Number(t).toString(16)
+                  , i = n.length
+                  , s = n.slice(i - 6, i).toUpperCase();
+              console.log(s)
+                e.headID = s
+            }
+       function  getRandom() {
+                return parseInt(90 * Math.random() + 10, 10)
+            }
+createHeadID()
+console.log(createTraceID())
+```
 ## callback: 
+与之前一致
 ## time:
+与之前一致
 ## sig:
+与之前一致
 ## elapsed:
+与之前一致
 ## shaOne:
+与之前一致
+
+收工，百度首页登录过程参数解析完毕
