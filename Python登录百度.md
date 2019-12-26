@@ -1012,3 +1012,24 @@ console.log(createTraceID())
 与之前一致
 
 收工，百度首页登录过程参数解析完毕
+等等==
+##最重要的password还没解密啊
+https://passport.bdimg.com/passApi/js/loginv4_19d79ee.js  
+```
+                        if (e.RSA && e.rsakey) {
+                            var o = s;
+                            o.length < 128 && !e.config.safeFlag && (i.password = baidu.url.escapeSymbol(e.RSA.encrypt(o)),
+                            i.rsakey = e.rsakey,
+                            i.crypttype = 12)
+                        }
+```
+核心语句 i.password = baidu.url.escapeSymbol(e.RSA.encrypt(o))
+## 请求顺序
+* https://passport.baidu.com/v2/api/?getapi  
+* https://passport.baidu.com/viewlog?
+ak=1e3f2dd1c81f2075171a547893391274&callback=jsonpCallbackA19056&v=6553&t=1577361340134（返回pplogid cookie）
+* https://passport.baidu.com/viewlog?ak=1e3f2dd1c81f2075171a547893391274&as=39e542e7&fs=4pjjZfK2Qa26%2
+* https://passport.baidu.com/v2/api/?logincheck&token=d707ff8d7ae9f7debe9ee5e7658726fa&tpl=mn&subpro=&apiver=v3&tt=1577
+* https://passport.baidu.com/v2/getpublickey?token=d707ff8d7ae9f7debe9ee5e7658726fa&tpl=mn&subpro=&apiver=v3&tt=1577361368654&gid=736B
+* https://passport.baidu.com/viewlog?ak=1e3f2dd1c81f2075171a547893391274&as=39e542e7&fs=atZlaOaVCsrLi%2FKx%2FzSC%2BxLVsDiNtn553MyHy7mxI%2B
+* https://passport.baidu.com/v2/api/?login
