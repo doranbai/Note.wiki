@@ -1,8 +1,8 @@
-## 进到百度首页，右键检查
+## 1 进到百度首页，右键检查
 
-## 点开network那一栏，然后点击百度首页的登录按钮，选择账号密码登录，写错误的，然后看下network的记录
+## 2 点开network那一栏，然后点击百度首页的登录按钮，选择账号密码登录，写错误的，然后看下network的记录
 
-## 找到了https://passport.baidu.com/v2/api/?login
+## 3 找到了https://passport.baidu.com/v2/api/?login
 这就是登录接口，会向这个登录接口post数据，首先看看post的数据是什么
 这是headers
 ```
@@ -70,7 +70,7 @@ elapsed: 5
 shaOne: 00867cbbc4abc8a9c8d56fc54c36ea99431e7827
 ```
 也就是说，只要能构造出这个data，并post接口上，就能登录成功了
-## 多试几次，找到变化的data
+## 4 多试几次，找到变化的data
 用bc一比就出来了，没图
 ```
 token:
@@ -88,9 +88,9 @@ sig:
 elapsed:
 shaOne:
 ```
-## 获取参数大概思路
+## 5 获取参数大概思路
 现在network搜一下，看看能不能直接找到，找不到就去source下搜js源码
-## 获取token
+## 6 获取token
 搜搜token，token值，很容易的找到了连接
 ```
 https://passport.baidu.com/v2/api/?getapi&token=&tpl=mn&subpro=&apiver=v3&tt=1577170546700&class=login&gid=0DEFF80-6895-46DE-A028-6EB29DA35852&loginversion=v4&logintype=dialogLogin&traceid=&time=1577170547&alg=v3&sig=RlFUT2lkTXdCOUtVZCszd041ZW9TZzZzeFAvSndFSlIra1FSTWY0MTdmZHoxd0lpcHp4ZS9xbS9FU05GTWxieQ%3D%3D&elapsed=27&shaOne=0019de86fc4ab8a5f63fffa7f1ba0106c42ec103&callback=bd__cbs__kjmkmm
@@ -146,9 +146,9 @@ elapsed:
 shaOne:
 callback:
 ```
-### 先看第一个tt=1577170546700
+### 6.1 先看第一个tt=1577170546700
 这个一看就是timestamp，(new Date).getTime()，返回距 1970 年 1 月 1 日之间的毫秒数。如果有时间的话，可以在source界面搜索tt，慢慢找能找到
-### gid
+### 6.2 gid
 network中没什么内容，去source搜索，发现在loginv4_19d79ee.js文件
 里面gid不少，但是最终都调用了guideRandom
 搜索，找到函数定义
@@ -161,9 +161,9 @@ function() {
             }).toUpperCase()
         }
 ```
-### time
+### 6.3 time
 看着像时间戳除了1000
-### elapsed shaOne sig
+### 6.4 elapsed shaOne sig
 搜了下发现在static/waplib/moonshad.js
 ```
             for (n = i = (new Date)[_0x19c3("0x95")](); "00" !== (i = f(u(i)))[_0x19c3("0x14")]()[_0x19c3("0x20")](0, 2); )
@@ -577,7 +577,7 @@ var t = r(x, c);
 _参数就是aes加密用的key，这个key是随时间变化的，各种OO00看的头大
 
 
-### callback:
+### 6.5callback:
 e为bd__cbs__
 getUniqueId = function(e) {
                 return e + Math.floor(2147483648 * Math.random()).toString(36)
@@ -637,7 +637,7 @@ print("gid", data["gid"])
 data["tt"] = int(time.time() * 1000)
 data["time"] = int(time.time())
 
-# 计算shaOne和elapsed
+#计算shaOne和elapsed
 n_time = int(time.time() * 1000)
 while True:
     current = int(time.time() * 1000)
@@ -773,11 +773,11 @@ token = res_data["data"]["token"]
 print(token)
 ```
 
-## tt
+## 7 tt
 timestamp
-## gid
+## 8 gid
 这个和上面token的一致 
-## rsakey
+## 9 rsakey
 在network中一搜就有  
 https://passport.baidu.com/v2/getpublickey?
 
@@ -811,7 +811,7 @@ callback: bd__cbs__ii2fve
 ```
 这些参数一看，都是我们刚才获得的，直接get一次请求，得到rsakey
 
-## ppui_logintime: 
+## 10 ppui_logintime: 
 network里面没有，source里面一搜就有  
   timeSpan: "ppui_logintime",  
 发现了timeSpan，继续搜索  
@@ -820,34 +820,29 @@ n.timeSpan = (new Date).getTime() - e.initTime
 ```
 搜索initTime ，看到_initApi，搜索_initApi，发现跟点击事件有关系  
 直接在_initApi打上断点，然后发现在首页点击登录事件会停下来,所以ppui_logintime代表的是点击登录到登录请求的时间差
-## ds: 
-https://passport.baidu.com/viewlog的返回值，貌似可以直接请求
+## 11 ds: 
+https://passport.baidu.com/viewlog?ak=1e3f2dd1c81f2075171a547893391274&callback=jsonpCallbackA19216&v=10211&t=1577349087131
+访问一次这个链接就能返回tk,ds，而且还会pplogid cookie ，貌似可以直接请求
 ```
 ak: 1e3f2dd1c81f2075171a547893391274
-as: bf5d9939
-fs: FQG53gHAXHohba6thGT3xB5kVGNdrKZ/zFu4q56GGWK1sg3MfuFPOHTRzGv6RPIHW+JQeSU3u9xZcjGN4onfEHJuqbJDEnAAKE/10d+/4sNGkwCpv0W/zYMVbqWm5noGKWkuLJEr4fl31vblodK9oQFhWb8BjIZKGYhPj/RpP7k7+HPe2aYZf2ZR21LKOMe8B0CSXpwpeYeG1M7wpNVr7TpNGnUMLtZKaYN+O/2i1cnQe238deKlEAEGQw9ocwCGzaJqS6vKWUDZ7eV4qr1IzDtU7GHuyRZllXU6SOenlRgcowBDbR0WqpvxWTUfiqvRFRLmlhaqkDAmyayFHb6sQWGX2rh7kTWxvkoq+YjMQJWymh7J3nZhi/tYgmme7Z9FpOo29tcsBbSEfc7WatTvq0k8rr/6ZPIZZtoITsTXiBSvuTZwmij7kTT89KcMCMu11MA4UEDnAuRDA1SbgwEqgRqtoAE+ihV1lPrZGnDhbf3sb37Cje5Cu+FNv8RjbhEmId8A5DHCmsP8ryRrauCUAcsn4MI+H+YAijsC+IbfxOk/s9+JLB6Ve94Yyjchp9GaCjWD/mx/EXx8fm4WGE8ZrIh4P0lQV9si4iagtxUwsC1z3A6l2wKu+FkE0dXV4ZR3XlHoNpJDOrOFi6lcWo/s+7wm+y3mfXuy/yivPq0E9qny3K93qnDGzq0Riu2U7B8F
-tk: 1517ztwZauWGeUXZkyTKC17xahc8utPyoSML8tGyTiTIUCJrkqJ4ZOLA7zCkRVk0+JcJNrbETm8QM9N9GVdGharx6w==
-callback: jsonpCallbackb1247
-v: 1823
-t: 1577349143510
+callback: jsonpCallbackA18383
+v: 1797
+t: 1577428128429
 ```
-### ak: 1e3f2dd1c81f2075171a547893391274
-### as: 
-### fs:
-### tk:
-https://passport.baidu.com/viewlog?ak=1e3f2dd1c81f2075171a547893391274&callback=jsonpCallbackA19216&v=10211&t=1577349087131 
-``` 
-ak: 1e3f2dd1c81f2075171a547893391274
-callback: jsonpCallbackA19216
-v: 10211
-t: 1577349087131
-```
-### callback: jsonpCallbackb1247
-### v: 1823
-### t: 1577349143510
+ak: 1e3f2dd1c81f2075171a547893391274  
+这值一搜就有，是个固定值  
 
-## tk前面获取到了
-## dv
+ak是个固定值，t是时间戳，   
+这些搜搜就能发现在mkd.js  
+callback是 jsonpCallbackA + 一个随机数
+v也是个随机数，同样的算法
+```
+        function o() {
+            return Math.floor(1e4 * Math.random() + 500)
+        }
+```
+## 12 tk前面获取到了
+## 13 dv
 搜dv:
 很快能定位到window.LG_DV_ARG.dvjsInput
 继续搜LG_DV_ARG，两个文件里有，只有g.min里面有赋值操作
@@ -970,7 +965,7 @@ F=e,然后e.PageToken = b.Token，跪了，又出来了b.Token
 b.Token = "tk" + Math.random() + (new Date).getTime()
 要干啥来着......  
 我们获得了dv
-## traceid: 
+## 14 traceid: 
 其实traceid在我们之前的请求中可以看到它的身影，但是每次都是空，只有这次请求的时候不为空了  
 ```
             createTraceID: function() {
@@ -1000,20 +995,20 @@ e.flowID login是为"01", reg时为"02",我们是login
 createHeadID()
 console.log(createTraceID())
 ```
-## callback: 
+## 15 callback: 
 与之前一致
-## time:
+## 16 time:
 与之前一致
-## sig:
+## 17 sig:
 与之前一致
-## elapsed:
+## 18 elapsed:
 与之前一致
-## shaOne:
+## 19 shaOne:
 与之前一致
 
 收工，百度首页登录过程参数解析完毕
 等等==
-## 最重要的password还没解密啊
+## 20 最重要的password还没解密啊
 https://passport.bdimg.com/passApi/js/loginv4_19d79ee.js  
 ```
                         if (e.RSA && e.rsakey) {
@@ -1033,11 +1028,10 @@ https://passport.bdimg.com/passApi/js/loginv4_19d79ee.js
 ```
 直接rsa，base64就完事了
 ## 请求顺序
-* https://passport.baidu.com/v2/api/?getapi  
-* https://passport.baidu.com/viewlog?
+* 拿到token https://passport.baidu.com/v2/api/?getapi  
+* tk，ds https://passport.baidu.com/viewlog?
 ak=1e3f2dd1c81f2075171a547893391274&callback=jsonpCallbackA19056&v=6553&t=1577361340134（返回pplogid cookie）
-* https://passport.baidu.com/viewlog?ak=1e3f2dd1c81f2075171a547893391274&as=39e542e7&fs=4pjjZfK2Qa26%2
-* https://passport.baidu.com/v2/api/?logincheck&token=d707ff8d7ae9f7debe9ee5e7658726fa&tpl=mn&subpro=&apiver=v3&tt=1577
-* https://passport.baidu.com/v2/getpublickey?token=d707ff8d7ae9f7debe9ee5e7658726fa&tpl=mn&subpro=&apiver=v3&tt=1577361368654&gid=736B
-* https://passport.baidu.com/viewlog?ak=1e3f2dd1c81f2075171a547893391274&as=39e542e7&fs=atZlaOaVCsrLi%2FKx%2FzSC%2BxLVsDiNtn553MyHy7mxI%2B
+
+*rsakey  https://passport.baidu.com/v2/getpublickey?token=d707ff8d7ae9f7debe9ee5e7658726fa&tpl=mn&subpro=&apiver=v3&tt=1577361368654&gid=736B
+
 * https://passport.baidu.com/v2/api/?login
