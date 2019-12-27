@@ -1013,7 +1013,7 @@ console.log(createTraceID())
 
 收工，百度首页登录过程参数解析完毕
 等等==
-##最重要的password还没解密啊
+## 最重要的password还没解密啊
 https://passport.bdimg.com/passApi/js/loginv4_19d79ee.js  
 ```
                         if (e.RSA && e.rsakey) {
@@ -1024,6 +1024,14 @@ https://passport.bdimg.com/passApi/js/loginv4_19d79ee.js
                         }
 ```
 核心语句 i.password = baidu.url.escapeSymbol(e.RSA.encrypt(o))
+```
+    baidu.url.escapeSymbol = function(a) {
+        return String(a).replace(/[#%&+=\/\\\ \　\f\r\n\t]/g, function(b) {
+            return "%" + (256 + b.charCodeAt()).toString(16).substring(1).toUpperCase()
+        })
+    }
+```
+直接rsa，base64就完事了
 ## 请求顺序
 * https://passport.baidu.com/v2/api/?getapi  
 * https://passport.baidu.com/viewlog?
