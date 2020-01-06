@@ -161,8 +161,22 @@ dir(builtins)
 help(builtins)
 ```
 ## module
-每一个.py文件都是一个module
-一个Python Module(模块)，是一个文件，包含了Python对象定义和Python语句（definitions and statements）。文件名就是模块名加上后缀.py，在模块内部，模块名存储在全局变量__name__中，是一个string，可以直接在module中通过__name__引用到module name。
-例如在模块中增加
+每一个.py文件都是一个module    
+一个Python Module(模块)，是一个文件，包含了Python对象定义和Python语句（definitions and statements）。文件名就是模块名加上后缀.py，在模块内部，模块名存储在全局变量__name__中，是一个string，可以直接在module中通过__name__引用到module name。 
+import module
+## package
+步骤：  
+首先创建一个文件夹，用于存放模块(module),文件夹的名字即为包名  
+然后再文件夹中创建一个__init__.py文件 
+__init__.py该文件的作用就是相当于把自身整个文件夹当作一个包来管理，每当有外部import的时候，就会自动执行里面的函数。 
+import packagename, 会查找名为packagename的文件夹，然后查找__init__.py文件。但是不会自动导入文件夹里面的.py文件（模块）。如果需要导入，则需要再__init__.py中编写代码
+```
+import numpy as np
+相当于
+import numpy
+np = numpy
+del numpy
+```
+
 ## 实例化一个类
 创建类的实例只要调用一个类，仿佛它是一个函数就行了。不像 C++ 或 Java 有一个明确的 new 操作符。
