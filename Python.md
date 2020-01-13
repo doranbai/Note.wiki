@@ -162,14 +162,8 @@ help(builtins)
 ```
 ## module
 每一个.py文件都是一个module    
-一个Python Module(模块)，是一个文件，包含了Python对象定义和Python语句（definitions and statements）。文件名就是模块名加上后缀.py，在模块内部，模块名存储在全局变量__name__中，是一个string，可以直接在module中通过__name__引用到module name。 
-import module
-## package
-步骤：  
-首先创建一个文件夹，用于存放模块(module),文件夹的名字即为包名  
-然后再文件夹中创建一个__init__.py文件 
-__init__.py该文件的作用就是相当于把自身整个文件夹当作一个包来管理，每当有外部import的时候，就会自动执行里面的函数。 
-import packagename, 会查找名为packagename的文件夹，然后查找__init__.py文件。但是不会自动导入文件夹里面的.py文件（模块）。如果需要导入，则需要再__init__.py中编写代码
+一个Python Module(模块)，是一个文件，包含了Python对象定义和Python语句（definitions and statements）。文件名就是模块名加上后缀.py，在模块内部，模块名存储在__name__属性中，是一个string，可以直接在module中通过__name__引用到module name。 模块是一个对象，有一个__name__属性
+import module    
 ```
 import numpy as np
 相当于
@@ -177,6 +171,99 @@ import numpy
 np = numpy
 del numpy
 ```
+from aaa import bbb  将aaa中的bbb导入当前的命名空间  
+from并不会节省空间，都会把资源导入，from只是控制了那些资源可见  
+from aaa import * 向别人直接提供默认的导出的资源，模块的开发者清楚哪些是需要导出的。需要在__init.py__中添加__all__=['有用的','资源']  
+
+
+模块检索路径
+主py文件的路径，系统的一些路径  
+from . import xxx相对导入
+form .. improt xxx相对导入
+
+循环导入不会递归
+
+## package
+步骤：  
+首先创建一个文件夹，用于存放模块(module),文件夹的名字即为包名  
+然后再文件夹中创建一个__init__.py文件 
+__init__.py该文件的作用就是相当于把自身整个文件夹当作一个包来管理，每当有外部import的时候，就会自动执行里面的函数。 
+import packagename, 会查找名为packagename的文件夹，然后查找__init__.py文件。但是不会自动导入文件夹里面的.py文件（模块）。如果需要导入，则需要再__init__.py中编写代码
+
 
 ## 实例化一个类
 创建类的实例只要调用一个类，仿佛它是一个函数就行了。不像 C++ 或 Java 有一个明确的 new 操作符。
+## 大文件读取
+open函数返回的其实是一个文件迭代器  
+f.read(), readlines()等函数都会一次性的将文件读入到内存之中，大文件慎用，但是可以使用readline()函数逐行读取  
+逐行读取
+```
+with open('filename', 'r') as f:
+    while True:
+        line = f.readline()  # 逐行读取
+        if not line:  # 到 EOF，返回空字符串，则终止循环
+            break
+        do_something(line)
+```
+自动读取
+with open('...') as f:
+    for line in f:
+        process(line) # 
+```
+open函数返回的那个就是文件迭代器  
+for line in f其实是将文件对象f视为一个迭代器，自动的采用缓冲IO和内存管理，所以不必担心大文件。  
+如果被读取的大文件里，根本就没有任何换行符，那就悲剧了。当代码执行到 for line in file 时，line 将会变成一个非常巨大的字符串对象，消耗掉非常可观的内存。  
+
+分块读取
+```
+read(size)
+readlines(size)
+
+def count_nine_v2(fname):
+    """计算文件里包含多少个数字 '9'，每次读取 8kb
+    """
+    count = 0
+    block_size = 1024 * 8
+    with open(fname) as fp:
+        while True:
+            chunk = fp.read(block_size)
+            # 当文件没有更多内容时，read 调用将会返回空字符串 ''
+            if not chunk:
+                break
+            count += chunk.count('9')
+    return count
+```
+生成器
+```
+假如我们在讨论的不是 Python，而是其他编程语言。那么可以说上面的代码已经很好了。但是如果你认真分析一下 count_nine_v2 函数，你会发现在循环体内部，存在着两个独立的逻辑：数据生成（read 调用与 chunk 判断） 与 数据消费。而这两个独立逻辑被耦合在了一起。
+
+为了提升复用能力，我们可以定义一个新的 chunked_file_reader 生成器函数，由它来负责所有与“数据生成”相关的逻辑。这样 count_nine_v3 里面的主循环就只需要负责计数即可。
+
+def chunked_file_reader(fp, block_size=1024 * 8):
+    """生成器函数：分块读取文件内容
+    """
+    while True:
+        chunk = fp.read(block_size)
+        # 当文件没有更多内容时，read 调用将会返回空字符串 ''
+        if not chunk:
+            break
+        yield chunk
+
+
+def count_nine_v3(fname):
+    count = 0
+    with open(fname) as fp:
+        for chunk in chunked_file_reader(fp):
+            count += chunk.count('9')
+    return count
+进行到这一步，代码似乎已经没有优化的空间了，但其实不然。iter(iterable) 是一个用来构造迭代器的内建函数，但它还有一个更少人知道的用法。当我们使用 iter(callable, sentinel) 的方式调用它时，会返回一个特殊的对象，迭代它将不断产生可调用对象 callable 的调用结果，直到结果为 setinel 时，迭代终止。
+
+def chunked_file_reader(file, block_size=1024 * 8):
+    """生成器函数：分块读取文件内容，使用 iter 函数
+    """
+    # 首先使用 partial(fp.read, block_size) 构造一个新的无需参数的函数
+    # 循环将不断返回 fp.read(block_size) 调用结果，直到其为 '' 时终止
+    for chunk in iter(partial(file.read, block_size), ''):
+        yield chunk
+```
+
