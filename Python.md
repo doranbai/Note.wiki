@@ -190,6 +190,11 @@ form .. improt xxx相对导入
 __init__.py该文件的作用就是相当于把自身整个文件夹当作一个包来管理，每当有外部import的时候，就会自动执行里面的函数。 
 import packagename, 会查找名为packagename的文件夹，然后查找__init__.py文件。但是不会自动导入文件夹里面的.py文件（模块）。如果需要导入，则需要再__init__.py中编写代码
 
+## 第三方库的安装
+pip freaze > reqirements.txt
+pip install -r reqirements.txt
+## 虚拟环境的概念
+
 
 ## 实例化一个类
 创建类的实例只要调用一个类，仿佛它是一个函数就行了。不像 C++ 或 Java 有一个明确的 new 操作符。
