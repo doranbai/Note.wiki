@@ -1,12 +1,11 @@
+Beautiful Soup将复杂HTML文档转换成一个复杂的树形结构,每个节点都是Python对象  
+所有对象可以归纳为种**Tag** , **NavigableString** , **BeautifulSoup** , **Comment**
 ```
-Beautiful Soup将复杂HTML文档转换成一个复杂的树形结构,每个节点都是Python对象,所有对象可以归纳为种
-Tag , NavigableString , BeautifulSoup , Comment .
-
-
 <html attr='attr value'>
 <title attr='a'>内容</title>
 </html>
-
+```
+```
 标签包括标签名,属性和标签体，对应beautiful中的TAG，使用标签名就可以提取标签，
 soup.标签名,例如soup.title就直接返回<title attr='a'>内容</title>，soup.title会按顺序查找，返回第一个找到的标签
 标签名soup.title.name
