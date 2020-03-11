@@ -49,11 +49,18 @@ del语句在Python下用法非常丰富，del语句不仅可以用来删除普�
 >>> x
 Traceback (most recent call last):   File "", line 1, in NameError: name 'x' is not defined
 ```
-## 列表推导式
+## 推导式
+### 条件推导式
+类似于三目运算符
+```
+ z = x if x > y else y
+```
+### 列表推导式
 ```
 [Expression for Variable in  list] 
 [ 表达式  for  变量 in 列表]
 [表达式 for 变量 in 列表 if 条件]
+[exp1 if condition else exp2 for x in data]
 new_list = [expression(i) for i in old_list if condition(i)]
 ```
 列表解析式是将一个列表（实际上适用于任何可迭代对象）转换成另一个列表的工具。
