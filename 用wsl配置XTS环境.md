@@ -7,3 +7,7 @@ XTS配置要点
 sudo apte-get update
 sudo apt install openjdk-11-jre-headless
 sudo apt install aapt
+
+多java版本
+
+sudo update-alternatives --config java
